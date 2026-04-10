@@ -1,25 +1,25 @@
-FROM ubuntu:22.04
+# Stage 1: Build React frontend
+FROM node:20-alpine AS frontend
+WORKDIR /app/interfaces/web
+COPY interfaces/web/package.json interfaces/web/package-lock.json* ./
+RUN npm ci
+COPY interfaces/web/ ./
+RUN npm run build
 
-ENV DEBIAN_FRONTEND=noninteractive
+# Stage 2: Python runtime
+FROM python:3.10-slim
+WORKDIR /app
 
-# Install Python 3, pip, and wxPython directly from Ubuntu's apt repos (no compilation)
-RUN apt-get update && apt-get install -y \
-    python3 \
-    python3-pip \
-    python3-venv \
-    python3-wxgtk4.0 \
-    && rm -rf /var/lib/apt/lists/*
-
-# Create a venv that can see the system-installed wxPython
-RUN python3 -m venv /opt/venv --system-site-packages
-ENV PATH="/opt/venv/bin:$PATH"
-
-# Install remaining deps into the venv
 RUN pip install --no-cache-dir \
     jsonschema==2.5.1 \
-    terminaltables==2.1.0
+    terminaltables==2.1.0 \
+    fastapi \
+    uvicorn[standard] \
+    python-multipart
 
-WORKDIR /app
 COPY . /app
+COPY --from=frontend /app/interfaces/web/dist /app/interfaces/web/dist
 
-CMD ["python3", "ElectionApplication.py"]
+EXPOSE 8000
+
+CMD ["python3", "ElectionApplication.py", "--interface", "api"]

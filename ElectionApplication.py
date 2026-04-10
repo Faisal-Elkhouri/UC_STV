@@ -3,16 +3,13 @@ import argparse
 import os
 import logging
 import logging.handlers
-import interfaces.gui
-
-
 def main(argv=None):
     if argv is None:
         # Use sys.argv since argv was not passed in.
         argv = sys.argv[1:]
 
     parser = argparse.ArgumentParser(description="UCSB AS Elections Tabulator")
-    parser.add_argument("--interface", help="interface mode", dest="interface", choices=["gui"], default="gui")
+    parser.add_argument("--interface", help="interface mode", dest="interface", choices=["gui", "api"], default="gui")
     parser.add_argument("--interface-options", help="interface options", dest="interface_options", default="")
     parser_group_election = parser.add_argument_group("election configuration")
     parser_group_election.add_argument("--config", help="election configuration file", dest="config_file")
@@ -49,7 +46,11 @@ def main(argv=None):
     logger.addHandler(memory_handler)
 
     if parsed_arguments.interface == "gui":
+        import interfaces.gui
         interfaces.gui.run(parsed_arguments)
+    elif parsed_arguments.interface == "api":
+        import interfaces.api
+        interfaces.api.run(parsed_arguments)
 
 if __name__ == "__main__":
     sys.exit(main())

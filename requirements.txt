@@ -1,3 +1,6 @@
 terminaltables
 jsonschema
 wxpython
+fastapi
+uvicorn[standard]
+python-multipart
